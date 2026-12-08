@@ -1,0 +1,31 @@
+name: feedback
+
+on:
+  push:
+    paths: ["**.py", "requirements.txt"]
+  workflow_dispatch:
+
+# A newer push cancels an older run still in progress (saves Actions minutes).
+concurrency:
+  group: feedback-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install numpy scipy scikit-learn matplotlib
+          # torch (~200 MB) only once you actually use it, i.e. when you start the gold tier
+          if grep -qE "^\s*(import torch|from torch)" *.py; then
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+          fi
+      - name: Grade (public datasets)
+        run: python grade_all.py
