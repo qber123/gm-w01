@@ -6,9 +6,34 @@ change any line of this file in a spot check, with no agent.
 import numpy as np
 import time
 import torch
+import torch.nn as nn
 
 from genmodel import GenerativeModel
+from sklearn.mixture import GaussianMixture
 
+
+def make_grid(X, B, pad_frac=0.1):
+    xmin = X.min(axis=0)
+    xmax = X.max(axis=0)
+
+    # Pad each side by a fraction of the data range
+    data_range = xmax - xmin
+    lo = xmin - pad_frac * data_range
+    hi = xmax + pad_frac * data_range
+
+    # Width of each bin along each axis
+    w = (hi - lo) / B
+
+    return lo, hi, w
+
+
+def tokenize(X, lo, w, B):
+    T = np.floor((X - lo) / w).astype(int)
+
+    # Keep all indices inside the valid range [0, B-1]
+    T = np.clip(T, 0, B - 1)
+
+    return T
 
 class Memorizer(GenerativeModel):
     """Complete example. Run the grader on it BEFORE reading further.
