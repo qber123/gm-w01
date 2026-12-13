@@ -4,6 +4,8 @@ Agents are allowed and expected. You will be asked to explain, predict and
 change any line of this file in a spot check, with no agent.
 """
 import numpy as np
+import time
+import torch
 
 from genmodel import GenerativeModel
 
